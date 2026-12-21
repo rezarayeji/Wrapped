@@ -6,6 +6,9 @@
 <meta name="description" content="Wrapped. A sample year, played step by step inside a phone.">
 <title>Wrapped</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23eceae4' width='32' height='32'/%3E%3Crect x='11' y='4' width='10' height='24' rx='3' fill='none' stroke='%231a1a1c' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/rive/rive.wasm" as="fetch" type="application/wasm" crossorigin="use-credentials">
+<link rel="preload" href="assets/year-card.riv?v=page" as="fetch" crossorigin="use-credentials">
+<script src="assets/rive/rive.js" defer></script>
 <style>
 @font-face{font-family:Vazirmatn;src:url("assets/fonts/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Vazirmatn;src:url("assets/fonts/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
@@ -505,7 +508,6 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap}
     <a href="https://rezarayeji.com">rezarayeji.com</a>
   </nav>
 </footer>
-<script src="assets/rive/rive.js"></script>
 <script>
 const steps = [
   ["Your first year here", "The story starts in August, when Maya moved to the new platform. It covers only that stretch."],
@@ -661,9 +663,14 @@ window.addEventListener("resize", fitOutlines);
 if (playing) start();
 else playLabel.textContent = "Play";
 
-if (window.rive) {
+function bootCard() {
+  if (!window.rive) {
+    screen.classList.add("is-fallback");
+    return;
+  }
   rive.RuntimeLoader.setWasmUrl("assets/rive/rive.wasm");
   rive.RuntimeLoader.wasmFallbackURL = null;
+  rive.RuntimeLoader.awaitInstance().catch(() => {});
   const canvas = document.getElementById("year");
   cardRive = new rive.Rive({
     src: "assets/year-card.riv?v=page",
@@ -695,9 +702,9 @@ if (window.rive) {
     onLoadError: () => { screen.classList.add("is-fallback"); }
   });
   addEventListener("resize", () => { if (cardRive) cardRive.resizeDrawingSurfaceToCanvas(); });
-} else {
-  screen.classList.add("is-fallback");
 }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootCard);
+else bootCard();
 </script>
 </body>
 </html>
