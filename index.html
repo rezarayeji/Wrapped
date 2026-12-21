@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Wrapped. A sample year, played step by step inside a phone.">
+<title>Wrapped</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23eceae4' width='32' height='32'/%3E%3Crect x='11' y='4' width='10' height='24' rx='3' fill='none' stroke='%231a1a1c' stroke-width='1.4'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Vazirmatn;src:url("assets/fonts/Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url("assets/fonts/Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--paper:#eceae4;--ink:#161616;--muted:#5c5852;--line:#d9d4cb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif}
+body{min-height:100svh;padding-bottom:112px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+.top{
+  position:sticky;top:0;z-index:4;
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:18px 32px;
+  background:rgba(236,234,228,.92);
+  backdrop-filter:blur(12px);
+}
+.top p,.top nav{margin:0;color:var(--muted);font-size:14px}
+.top nav{display:flex;gap:16px}
+.top strong{font-size:15px;letter-spacing:-.02em}
+.top a{text-decoration:none}
+.top a:hover{color:var(--ink)}
+.stage{
+  display:grid;
+  grid-template-columns:minmax(220px,280px) minmax(280px,1fr) minmax(220px,300px);
+  gap:28px;
+  align-items:center;
+  min-height:calc(100svh - 64px);
+  padding:12px 32px 36px;
+}
+.read{padding:72px 32px;border-top:1px solid var(--line)}
+.read .kicker{margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.08em}
+.read h2{margin:0;font-size:clamp(32px,4vw,56px);letter-spacing:-.035em;line-height:1.05;max-width:14em}
+.read .lead{margin:18px 0 0;max-width:38rem;color:var(--muted);font-size:20px;line-height:1.5}
+.read.frame{display:grid;justify-items:center;text-align:center;min-width:0}
+.frame-box{
+  width:min(720px,100%);
+  min-width:0;
+  max-width:100%;
+  padding:52px 48px 56px;
+  border:1px solid var(--line);
+  border-radius:36px;
+  background:#f7f5f1;
+  box-shadow:0 22px 40px rgba(22,22,22,.06);
+}
+.read.frame h2,.read.frame .lead{margin-left:auto;margin-right:auto}
+.read.frame .lead{max-width:28rem}
+.frame-box.story{
+  width:min(920px,100%);
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:28px;
+  align-items:center;
+  text-align:left;
+}
+.frame-box.story h2,.frame-box.story .lead{margin-left:0;margin-right:0}
+.frame-box.story .lead{max-width:34rem}
+.story-photo,.story-cards img{
+  display:block;width:100%;border-radius:22px;background:#eceae4;
+}
+.story-photo{aspect-ratio:16/10;object-fit:cover}
+.frame-box.frames{
+  width:min(1080px,100%);
+  text-align:center;
+}
+.frame-box.frames h2,.frame-box.frames .lead{margin-left:auto;margin-right:auto}
+.frame-row{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  margin-top:28px;
+  overflow-x:auto;
+  padding:4px 2px 12px;
+  scroll-snap-type:x mandatory;
+}
+.frame-row img{
+  flex:0 0 auto;
+  height:196px;
+  width:auto;
+  border-radius:16px;
+  scroll-snap-align:start;
+  background:#eceae4;
+}
+.story-note{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+#idea,#what,#sources{scroll-margin-top:76px;scroll-margin-bottom:104px}
+.page-dock{
+  position:fixed;z-index:6;left:50%;bottom:16px;
+  transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(3,1fr);
+  width:min(360px,calc(100% - 32px));
+  padding:6px;
+  border-radius:999px;
+  background:rgba(247,245,241,.92);
+  backdrop-filter:blur(14px);
+  box-shadow:0 10px 28px rgba(22,22,22,.12);
+}
+.page-dock a{
+  text-align:center;text-decoration:none;
+  padding:10px 6px;border-radius:999px;
+  font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--ink);
+}
+.page-dock a:hover,.page-dock a:focus-visible,.page-dock a[aria-current="true"]{background:rgba(22,22,22,.08)}
+.showcase{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:22px 16px;
+  align-items:end;
+  margin-top:40px;
+  padding:28px 8px 12px;
+}
+.tile{
+  display:grid;
+  gap:12px;
+  text-decoration:none;
+  color:inherit;
+  background:#f7f5f1;
+  border-radius:28px;
+  padding:16px 14px 18px;
+  box-shadow:0 22px 36px rgba(22,22,22,.08);
+  min-width:0;
+}
+.tile:nth-child(1){transform:rotate(-2.4deg) translateY(10px)}
+.tile:nth-child(2){transform:rotate(1.6deg) translateY(-8px)}
+.tile:nth-child(3){transform:rotate(-1.2deg)}
+.tile:nth-child(4){transform:rotate(2.2deg) translateY(-14px)}
+.tile:nth-child(5){transform:rotate(-1.8deg) translateY(6px)}
+.tile:hover{transform:none}
+.tile-brand{display:flex;align-items:center;min-height:28px}
+.tile-brand img{display:block;height:22px;width:auto;max-width:100%}
+.tile-shot{
+  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;
+  border-radius:18px;background:#eceae4;
+}
+.tile-name{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.tile-note{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+.cases{margin-top:36px}
+.case{border-top:1px solid var(--line);padding:28px 0}
+.case:last-child{border-bottom:1px solid var(--line)}
+.case header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.case-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.case-brand img{display:block;height:22px;width:auto}
+.case h3{margin:0;font-size:28px;letter-spacing:-.02em}
+.case-shots{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:18px}
+.case-shots img{display:block;width:100%;height:220px;object-fit:cover;border-radius:18px;background:#f7f5f1}
+.case-shots.one{grid-template-columns:1fr}
+.case-shots.one img{height:280px}
+.caption{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.case header a,.case .refs a{font-size:14px}
+.case .refs{display:flex;flex-wrap:wrap;gap:8px 16px}
+.case > p{margin:12px 0 0;max-width:46rem;color:var(--ink)}
+.case dl{display:grid;grid-template-columns:1fr 1fr;gap:18px 36px;margin:18px 0 0}
+.case dt{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.case dd{margin:4px 0 0;color:var(--muted);font-size:16px;line-height:1.5}
+.steps{list-style:none;margin:0;padding:0}
+.steps button{
+  width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);
+  padding:12px 0;color:var(--muted);display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:baseline;
+}
+.steps li:last-child button{border-bottom:1px solid var(--line)}
+.steps button.on{color:var(--ink);font-weight:700}
+.steps b{font-size:13px;letter-spacing:.04em}
+.steps span{font-size:16px}
+.phone-stage{display:grid;justify-items:center;perspective:1600px}
+.phone{
+  width:min(380px,78vw);
+  transform:rotateY(-18deg) rotateX(6deg);
+  transform-style:preserve-3d;
+  filter:drop-shadow(28px 36px 28px rgba(22,22,22,.22));
+}
+.device{
+  position:relative;
+  background:linear-gradient(160deg,#3a3a3e,#121214 42%,#1c1c20);
+  border-radius:46px;
+  padding:11px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), inset 0 0 0 3px #0c0c0e;
+}
+.device::before,.device::after{
+  content:"";position:absolute;background:#2a2a2e;border-radius:2px;
+}
+.device::before{left:-3px;top:118px;width:3px;height:28px;box-shadow:0 42px 0 #2a2a2e}
+.device::after{right:-3px;top:148px;width:3px;height:64px}
+.screen{
+  position:relative;
+  aspect-ratio:320/640;
+  border-radius:36px;
+  overflow:hidden;
+  background:#c9d6ea;
+}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.fallback{
+  position:absolute;inset:0;display:none;place-items:center;padding:32px;text-align:center;
+  color:#1a1a1a;font-size:18px;
+}
+.screen.is-fallback .fallback{display:grid}
+.screen.is-fallback canvas{display:none}
+.status{
+  position:absolute;z-index:2;top:0;left:0;right:0;height:34px;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 18px 0;pointer-events:none;
+  font-size:12px;font-weight:700;color:#1a1a1a;
+}
+.battery{
+  width:18px;height:9px;border:1.4px solid #1a1a1a;border-radius:2px;position:relative;
+}
+.battery::after{
+  content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:#1a1a1a;border-radius:0 1px 1px 0;
+}
+.island{
+  position:absolute;z-index:3;top:10px;left:50%;width:78px;height:22px;
+  transform:translateX(-50%);background:#0b0b0c;border-radius:999px;pointer-events:none;
+}
+.copy h1{margin:0;font-size:clamp(28px,3vw,42px);letter-spacing:-.035em;line-height:1.05}
+.copy .kicker{margin:0 0 10px;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.08em}
+.copy p{margin:14px 0 0;color:var(--muted);font-size:17px;line-height:1.5;max-width:28ch}
+.controls{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;align-items:center}
+.controls button{
+  position:relative;
+  border:2px solid transparent;
+  background:transparent;
+  color:var(--ink);
+  border-radius:999px;
+  min-width:92px;
+  min-height:44px;
+  padding:10px 16px;
+  font-size:14px;
+}
+.controls button.ghost{background:transparent;color:var(--ink)}
+.controls button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn-outline{
+  position:absolute;inset:0;width:100%;height:100%;
+  overflow:visible;pointer-events:none;
+}
+.btn-outline rect{
+  fill:none;stroke:#c2bbb0;stroke-width:2.4;
+}
+.controls button:hover .btn-outline rect,
+.controls button:focus-visible .btn-outline rect{stroke:var(--ink)}
+.play-progress .run{
+  stroke:var(--ink);
+  stroke-width:2.4;
+  stroke-linecap:round;
+  stroke-dasharray:240;
+  stroke-dashoffset:240;
+}
+.controls button.play:hover .play-progress .run,
+.controls button.play:focus-visible .play-progress .run{stroke:var(--ink)}
+.note{margin:18px 0 0;color:var(--muted);font-size:13px;max-width:32ch}
+footer{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:8px 32px 22px;color:var(--muted);font-size:13px;
+}
+footer nav{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:980px){
+  .top,.stage,.read,footer{padding-left:18px;padding-right:18px}
+  .frame-box{padding:36px 22px 40px;border-radius:28px}
+  .frame-box.story{grid-template-columns:1fr;gap:20px}
+  .frame-row{justify-content:flex-start}
+  .frame-row img{height:168px}
+  .top{flex-wrap:wrap}
+  .stage{grid-template-columns:1fr;min-height:auto;padding-bottom:28px}
+  .case dl{grid-template-columns:1fr}
+  .showcase{display:flex;overflow-x:auto;gap:14px;padding:18px 4px 28px;scroll-snap-type:x mandatory}
+  .tile{flex:0 0 min(240px,74vw);scroll-snap-align:start;transform:none}
+  .tile:nth-child(n){transform:none}
+  .case-shots,.case-shots.one{grid-template-columns:1fr}
+  .case-shots img,.case-shots.one img{height:200px}
+  .phone{transform:rotateY(-8deg) rotateX(3deg);width:min(300px,78vw)}
+  .copy{order:-1}
+  .steps{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+  .steps li{flex:0 0 auto}
+  .steps button{border:1px solid var(--line);border-radius:999px;padding:8px 12px;grid-template-columns:auto;width:auto}
+  .steps li:last-child button{border-bottom:1px solid var(--line)}
+  .steps button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .steps span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .phone{transform:none}
+  .tile,.tile:nth-child(n){transform:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <strong>Wrapped</strong>
+  <nav>
+    <a href="#idea">Idea</a>
+    <a href="#what">What</a>
+    <a href="#sources">Sources</a>
+  </nav>
+</header>
+<main>
+<section class="stage" id="sample">
+  <ol class="steps" id="steps"></ol>
+  <div class="phone-stage">
+    <div class="phone">
+      <div class="device">
+        <div class="screen" id="screen">
+          <div class="island" aria-hidden="true"></div>
+          <div class="status" aria-hidden="true"><span>9:41</span><span class="battery"></span></div>
+          <canvas id="year" width="320" height="640" aria-label="Maya's year, on the phone"></canvas>
+          <p class="fallback" id="fallback">The year plays here, one card at a time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="copy">
+    <p class="kicker" id="step-kicker">Step 1 of 8</p>
+    <h1 id="step-title">Your first year here</h1>
+    <p id="step-body">The story starts in August, when Maya moved to the new platform. It covers only that stretch.</p>
+    <div class="controls">
+      <button type="button" class="ghost" id="prev">
+        <svg class="btn-outline" viewBox="0 0 92 46" aria-hidden="true">
+          <rect x="1.2" y="1.2" width="89.6" height="43.6" rx="21.8"/>
+        </svg>
+        <span>Back</span>
+      </button>
+      <button type="button" id="next">
+        <svg class="btn-outline" viewBox="0 0 92 46" aria-hidden="true">
+          <rect x="1.2" y="1.2" width="89.6" height="43.6" rx="21.8"/>
+        </svg>
+        <span id="next-label">Next</span>
+      </button>
+      <button type="button" class="ghost play" id="play">
+        <svg class="btn-outline play-progress" viewBox="0 0 92 46" aria-hidden="true">
+          <rect x="1.2" y="1.2" width="89.6" height="43.6" rx="21.8"/>
+          <rect class="run" x="1.2" y="1.2" width="89.6" height="43.6" rx="21.8"/>
+        </svg>
+        <span id="play-label">Pause</span>
+      </button>
+    </div>
+    <p class="note">The market is forex. The numbers are invented. Maya is not a person. Tap the phone, or use Next.</p>
+  </div>
+</section>
+
+<section class="read frame" id="idea">
+  <div class="frame-box story">
+    <img class="story-photo" src="assets/hero-desk-cards.jpg" alt="The same year on a phone and a laptop: the opening card, and the share card named Steady">
+    <div>
+      <p class="kicker">Idea</p>
+      <h2>Has your user seen their own year?</h2>
+      <p class="lead">The history is already in the product. Wrapped is the short reading of that year, written for the person it belongs to.</p>
+    </div>
+  </div>
+</section>
+
+<section class="read frame" id="what">
+  <div class="frame-box frames">
+    <p class="kicker">What</p>
+    <h2>A few cards from one person’s history</h2>
+    <p class="lead">Each card says one fact the product already keeps. The person reads the set, then keeps a share card. Profit stays off that card unless they ask for it.</p>
+    <div class="frame-row">
+      <img src="assets/frames/card-0.png" alt="Sample card: Your first year here">
+      <img src="assets/frames/card-1.png" alt="Sample card: showing up">
+      <img src="assets/frames/card-2.png?v=214" alt="Sample card: pace">
+      <img src="assets/frames/card-3.png" alt="Sample card: the pairs">
+      <img src="assets/frames/card-4.png" alt="Sample card: 9 November">
+      <img src="assets/frames/card-5.png" alt="Sample card: Steady">
+      <img src="assets/frames/card-6.png" alt="Sample card: a streak">
+      <img src="assets/frames/card-7.png" alt="Sample share card: Steady, 86 days in the market">
+    </div>
+    <p class="story-note">Maya’s sample. The numbers are invented.</p>
+  </div>
+</section>
+
+<section class="read" id="sources">
+  <p class="kicker">Sources</p>
+  <h2>The public samples</h2>
+  <p class="lead">Each sample shows the company, a published screenshot of the final output, and the published data. The link is the source for that account.</p>
+  <div class="showcase">
+    <a class="tile" href="https://rive.app/blog/spotify-used-rive-for-spotify-wrapped-2025" target="_blank" rel="noopener noreferrer">
+      <span class="tile-brand"><img src="assets/samples/spotify-logo.svg" alt="Spotify"></span>
+      <img class="tile-shot" src="assets/samples/spotify-minutes.jpg" alt="Spotify Wrapped 2025 minutes-listened screens">
+      <span class="tile-name">Wrapped 2025</span>
+      <p class="tile-note">The minutes story, from Spotify’s press kit.</p>
+    </a>
+    <a class="tile" href="https://buck.co/work/linkedin-year-in-review" target="_blank" rel="noopener noreferrer">
+      <span class="tile-brand"><img src="assets/samples/linkedin-logo.svg" alt="LinkedIn"></span>
+      <img class="tile-shot" src="assets/samples/linkedin-shot.png" alt="LinkedIn Year in Review 2025 cards">
+      <span class="tile-name">Year in Review 2025</span>
+      <p class="tile-note">Published Year in Review cards.</p>
+    </a>
+    <a class="tile" href="https://antimatter.tv/youtube-recap-2026/" target="_blank" rel="noopener noreferrer">
+      <span class="tile-brand"><img src="assets/samples/youtube-logo.svg" alt="YouTube"></span>
+      <img class="tile-shot" src="assets/samples/youtube-recap.jpg" alt="YouTube Recap 2026 cards">
+      <span class="tile-name">Recap 2026</span>
+      <p class="tile-note">Published Recap cards.</p>
+    </a>
+    <a class="tile" href="https://rive.app/blog/strava-year-in-sport-built-with-rive" target="_blank" rel="noopener noreferrer">
+      <span class="tile-brand"><img src="assets/samples/strava-logo.svg" alt="Strava"></span>
+      <img class="tile-shot" src="assets/samples/strava-shot.jpg" alt="Strava Year in Sport share cards">
+      <span class="tile-name">Year in Sport</span>
+      <p class="tile-note">Published Year in Sport cards.</p>
+    </a>
+    <a class="tile" href="https://rive.app/blog/duolingo-s-ai-powered-video-call-brings-lily-to-life" target="_blank" rel="noopener noreferrer">
+      <span class="tile-brand"><img src="assets/samples/duolingo-logo.svg" alt="Duolingo"></span>
+      <img class="tile-shot" src="assets/samples/duolingo-shot.jpg" alt="Duolingo Video Call with Lily">
+      <span class="tile-name">Video Call</span>
+      <p class="tile-note">The published Video Call output. It is not a year recap.</p>
+    </a>
+  </div>
+  <div class="cases">
+    <article class="case">
+      <header>
+        <span class="case-brand"><img src="assets/samples/spotify-logo.svg" alt=""><h3>Spotify Wrapped 2025</h3></span>
+        <a href="https://rive.app/blog/spotify-used-rive-for-spotify-wrapped-2025" target="_blank" rel="noopener noreferrer">Source: rive.app</a>
+      </header>
+      <p>Spotify’s year recap. Rive built the motion layer. The listener’s data stayed in Spotify and drove that same file.</p>
+      <div class="case-shots">
+        <img src="assets/samples/spotify-minutes.jpg" alt="Spotify Wrapped 2025 minutes-listened screens">
+        <img src="assets/samples/spotify-sharecards.jpg" alt="Spotify Wrapped 2025 share cards">
+      </div>
+      <p class="caption">Minutes story and share cards from Spotify’s 2025 Wrapped press kit. The figures in those images are Spotify’s published examples.</p>
+      <dl>
+        <div><dt>What the file did</dt><dd>Dummy data first, then each listener’s real data. Text length, device, language, and a late change stayed inside the file.</dd></div>
+        <div><dt>Published figures</dt><dd>Alex Norström, Q4 2025, quoted in the Rive case: more than 300 million people engaged, up 20%; more than 630 million shares, up 42%. Day one was Spotify’s highest subscriber-intake day.</dd></div>
+      </dl>
+    </article>
+    <article class="case">
+      <header>
+        <span class="case-brand"><img src="assets/samples/linkedin-logo.svg" alt=""><h3>LinkedIn Year in Review 2025</h3></span>
+        <span class="refs">
+          <a href="https://rive.app/blog/linkedin-year-in-review-2025-built-with-rive" target="_blank" rel="noopener noreferrer">Source: rive.app</a>
+          <a href="https://buck.co/work/linkedin-year-in-review" target="_blank" rel="noopener noreferrer">Case: buck.co</a>
+        </span>
+      </header>
+      <p>LinkedIn’s first Year in Review, built entirely in Rive with BUCK. One file, filled by each member’s own stats.</p>
+      <div class="case-shots one">
+        <img src="assets/samples/linkedin-shot.png" alt="LinkedIn Year in Review 2025 cards">
+      </div>
+      <p class="caption">Year in Review cards, courtesy of BUCK, as published with the Rive case.</p>
+      <dl>
+        <div><dt>What the file did</dt><dd>Data binding and a state machine. English, Spanish, and Portuguese, including low-end Android.</dd></div>
+        <div><dt>Published figure</dt><dd>207,360 possible journeys. That count is combinations of data, language, and device. It is not a member count.</dd></div>
+      </dl>
+    </article>
+    <article class="case">
+      <header>
+        <span class="case-brand"><img src="assets/samples/youtube-logo.svg" alt=""><h3>YouTube Recap 2026</h3></span>
+        <a href="https://antimatter.tv/youtube-recap-2026/" target="_blank" rel="noopener noreferrer">Source: antimatter.tv</a>
+      </header>
+      <p>Antimatter’s case with YouTube Design, built in Rive. Each story is a file with a view model.</p>
+      <div class="case-shots one">
+        <img src="assets/samples/youtube-recap.jpg" alt="YouTube Recap 2026 cards">
+      </div>
+      <p class="caption">Recap 2026 cards, published by YouTube and shown with The Verge’s report on the launch. <a href="https://blog.youtube/news-and-events/youtube-recap-2026/" target="_blank" rel="noopener noreferrer">YouTube’s announcement</a>.</p>
+      <dl>
+        <div><dt>What the file did</dt><dd>The view model holds text, a number, an image, and a trigger. Channels that fill one card become the top five on the next.</dd></div>
+        <div><dt>Where it ran</dt><dd>iOS, Android, and the web. A tap during the story is also data: the state machine checks the answer against that person’s data.</dd></div>
+      </dl>
+    </article>
+    <article class="case">
+      <header>
+        <span class="case-brand"><img src="assets/samples/strava-logo.svg" alt=""><h3>Strava Year in Sport 2024</h3></span>
+        <a href="https://rive.app/blog/strava-year-in-sport-built-with-rive" target="_blank" rel="noopener noreferrer">Source: rive.app</a>
+      </header>
+      <p>Strava’s first in-house Year in Sport, built entirely in Rive.</p>
+      <div class="case-shots one">
+        <img src="assets/samples/strava-shot.jpg" alt="Strava Year in Sport share cards">
+      </div>
+      <p class="caption">Share cards published with the Rive case. The cards in that image are labeled 2025. The viewer and share figures below are for the 2024 edition.</p>
+      <dl>
+        <div><dt>What the file did</dt><dd>14 languages in one file.</dd></div>
+        <div><dt>Published figures</dt><dd>Riley Yankowich, cited in the Rive case: 5.87 million viewers and 2.6 million shares. Those figures are for the 2024 edition.</dd></div>
+      </dl>
+    </article>
+    <article class="case">
+      <header>
+        <span class="case-brand"><img src="assets/samples/duolingo-logo.svg" alt=""><h3>Duolingo Video Call</h3></span>
+        <a href="https://rive.app/blog/duolingo-s-ai-powered-video-call-brings-lily-to-life" target="_blank" rel="noopener noreferrer">Source: rive.app</a>
+      </header>
+      <p>A live conversation with Lily, March 2025. This is a character driven by a state machine. It is not a year recap.</p>
+      <div class="case-shots one">
+        <img src="assets/samples/duolingo-shot.jpg" alt="Duolingo Video Call with Lily">
+      </div>
+      <p class="caption">The published Video Call output, from the Rive case. It is not Duolingo’s Year in Review.</p>
+      <dl>
+        <div><dt>What the file did</dt><dd>8 head animations and 8 body animations make more than 64 neutral variations, and respond when the learner speaks, mumbles, or pauses. The state machine also drives the mouth, the face, and the camera.</dd></div>
+        <div><dt>Published figure</dt><dd>The final file is under a megabyte. Inputs are named for engineering.</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+</main>
+<nav class="page-dock" aria-label="Sections">
+  <a href="#idea">Idea</a>
+  <a href="#what">What</a>
+  <a href="#sources">Sources</a>
+</nav>
+<footer>
+  <p>Reza Rayeji. Product design and motion.</p>
+  <nav>
+    <a href="https://www.linkedin.com/in/reza-rayeji">LinkedIn</a>
+    <a href="https://www.instagram.com/reza.rayeji">Instagram</a>
+    <a href="https://rezarayeji.com">rezarayeji.com</a>
+  </nav>
+</footer>
+<script src="assets/rive/rive.js"></script>
+<script>
+const steps = [
+  ["Your first year here", "The story starts in August, when Maya moved to the new platform. It covers only that stretch."],
+  ["Showing up", "86 sessions in this stretch. Showing up is the fact this card can say, including in a hard year."],
+  ["Pace", "214 trades. This number is the pace of the days she came."],
+  ["The pairs", "EURUSD, XAUUSD, GBPJPY, USDJPY. Ordered by trade count. EURUSD more than the rest."],
+  ["One day", "9 November. Her busiest day. Six trades."],
+  ["Her rhythm", "Steady. She moved less and stayed longer. Profit stays outside this line."],
+  ["A streak", "23 sessions in a row. She kept showing up."],
+  ["The share card", "Steady, and 86 days in the market. Profit stays off this card, unless she asks for it."]
+];
+const stepsEl = document.getElementById("steps");
+const kicker = document.getElementById("step-kicker");
+const title = document.getElementById("step-title");
+const body = document.getElementById("step-body");
+const playBtn = document.getElementById("play");
+const playLabel = document.getElementById("play-label");
+const progressRun = document.querySelector(".play-progress .run");
+const STEP_MS = 3400;
+const screen = document.getElementById("screen");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrow = matchMedia("(max-width:980px)");
+let i = 0;
+let indexProp = null;
+let playing = !reduce;
+let timer = null;
+let stepStarted = 0;
+let cardRive = null;
+
+steps.forEach((step, n) => {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.innerHTML = "<b>" + String(n + 1).padStart(2, "0") + "</b><span>" + step[0] + "</span>";
+  button.addEventListener("click", () => { stop(); show(n); });
+  item.appendChild(button);
+  stepsEl.appendChild(item);
+});
+
+function show(n, fromRive) {
+  i = (n + steps.length) % steps.length;
+  [...stepsEl.querySelectorAll("button")].forEach((el, k) => {
+    const on = k === i;
+    el.classList.toggle("on", on);
+    if (on) el.setAttribute("aria-current", "step");
+    else el.removeAttribute("aria-current");
+  });
+  kicker.textContent = "Step " + (i + 1) + " of 8";
+  title.textContent = steps[i][0];
+  body.textContent = steps[i][1];
+  document.getElementById("next-label").textContent = i === steps.length - 1 ? "Again" : "Next";
+  const current = stepsEl.querySelector("button.on");
+  if (current && narrow.matches) current.scrollIntoView({ inline: "center", block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  if (!fromRive && indexProp && Math.round(indexProp.value) !== i) indexProp.value = i;
+  fitOutlines();
+  if (playing) arm();
+}
+let progressValue = 0;
+function fitOutlines() {
+  document.querySelectorAll(".controls .btn-outline").forEach((svg) => {
+    const button = svg.parentElement;
+    const width = button.clientWidth;
+    const height = button.clientHeight;
+    const stroke = 2.4;
+    const inset = stroke / 2;
+    const rectWidth = Math.max(0, width - stroke);
+    const rectHeight = Math.max(0, height - stroke);
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.querySelectorAll("rect").forEach((rect) => {
+      rect.setAttribute("x", String(inset));
+      rect.setAttribute("y", String(inset));
+      rect.setAttribute("width", String(rectWidth));
+      rect.setAttribute("height", String(rectHeight));
+      rect.setAttribute("rx", String(rectHeight / 2));
+    });
+  });
+  setProgress(progressValue);
+}
+function setProgress(value) {
+  progressValue = Math.max(0, Math.min(100, Number(value) || 0));
+  const length = progressRun.getTotalLength() || 240;
+  const drawn = progressValue / 100;
+  progressRun.style.strokeDasharray = String(length);
+  progressRun.style.strokeDashoffset = String(length * (1 - drawn));
+  playBtn.style.setProperty("--progress", String(progressValue));
+}
+function stop() {
+  playing = false;
+  playLabel.textContent = "Play";
+  playBtn.classList.remove("is-playing");
+  setProgress(0);
+  if (timer) { cancelAnimationFrame(timer); timer = null; }
+}
+function arm() {
+  stepStarted = performance.now();
+  setProgress(0);
+  if (timer) cancelAnimationFrame(timer);
+  const tick = (now) => {
+    if (!playing) return;
+    const progress = Math.min(100, ((now - stepStarted) / STEP_MS) * 100);
+    setProgress(progress);
+    if (progress >= 100) {
+      show(i + 1);
+      return;
+    }
+    timer = requestAnimationFrame(tick);
+  };
+  timer = requestAnimationFrame(tick);
+}
+function start() {
+  if (reduce) return;
+  playing = true;
+  playLabel.textContent = "Pause";
+  playBtn.classList.add("is-playing");
+  arm();
+}
+document.getElementById("next").addEventListener("click", () => { stop(); show(i + 1); });
+document.getElementById("prev").addEventListener("click", () => { stop(); show(i - 1); });
+playBtn.addEventListener("click", () => { if (playing) stop(); else start(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const box = document.getElementById("sample").getBoundingClientRect();
+  if (box.bottom < 120 || box.top > innerHeight - 120) return;
+  stop();
+  show(e.key === "ArrowRight" ? i + 1 : i - 1);
+});
+const stageWatch = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting && playing) stop();
+  });
+}, { threshold: 0.35 });
+stageWatch.observe(document.getElementById("sample"));
+screen.addEventListener("click", () => {
+  if (!screen.classList.contains("is-fallback")) return;
+  stop();
+  show(i + 1);
+});
+const sectionLinks = [...document.querySelectorAll(".top nav a, .page-dock a")];
+const sectionWatch = new IntersectionObserver((entries) => {
+  const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+  if (!visible) return;
+  sectionLinks.forEach((link) => {
+    const on = link.getAttribute("href") === "#" + visible.target.id;
+    if (on) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  });
+}, { threshold: [0.35, 0.6] });
+["idea", "what", "sources"].forEach((id) => sectionWatch.observe(document.getElementById(id)));
+show(0);
+fitOutlines();
+if (document.fonts) document.fonts.ready.then(fitOutlines);
+window.addEventListener("resize", fitOutlines);
+if (playing) start();
+else playLabel.textContent = "Play";
+
+if (window.rive) {
+  rive.RuntimeLoader.setWasmUrl("assets/rive/rive.wasm");
+  rive.RuntimeLoader.wasmFallbackURL = null;
+  const canvas = document.getElementById("year");
+  cardRive = new rive.Rive({
+    src: "assets/year-card.riv?v=page",
+    canvas: canvas,
+    autoplay: true,
+    autoBind: true,
+    stateMachines: "Card",
+    layout: new rive.Layout({ fit: rive.Fit.Cover, alignment: rive.Alignment.Center }),
+    onLoad: () => {
+      const model = cardRive.viewModelInstance;
+      if (!model) {
+        screen.classList.add("is-fallback");
+        return;
+      }
+      indexProp = model.number("index");
+      const english = model.boolean("english");
+      const motion = model.number("motionSeconds");
+      if (english) english.value = true;
+      if (motion && reduce) motion.value = 0;
+      if (indexProp) {
+        indexProp.value = i;
+        indexProp.on((value) => {
+          const n = ((Math.round(value) % 8) + 8) % 8;
+          if (n !== i) { stop(); show(n, true); }
+        });
+      }
+      cardRive.resizeDrawingSurfaceToCanvas();
+    },
+    onLoadError: () => { screen.classList.add("is-fallback"); }
+  });
+  addEventListener("resize", () => { if (cardRive) cardRive.resizeDrawingSurfaceToCanvas(); });
+} else {
+  screen.classList.add("is-fallback");
+}
+</script>
+</body>
+</html>
